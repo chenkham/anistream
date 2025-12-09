@@ -1,13 +1,7 @@
 import { useState, useEffect, useRef } from 'react';
 import { Link, useNavigate, useLocation } from 'react-router-dom';
-import animeAPI from '../api/anime';
+import animeAPI, { ALL_GENRES } from '../api/anime';
 import './Navbar.css';
-
-const genres = [
-    'action', 'adventure', 'comedy', 'drama', 'fantasy', 'horror',
-    'isekai', 'mystery', 'romance', 'sci-fi', 'slice of life',
-    'sports', 'supernatural', 'thriller'
-];
 
 const categories = [
     { name: 'Top Airing', path: '/browse/top-airing' },
@@ -15,9 +9,13 @@ const categories = [
     { name: 'Most Favorite', path: '/browse/most-favorite' },
     { name: 'Completed', path: '/browse/completed' },
     { name: 'Recently Updated', path: '/browse/recently-updated' },
+    { name: 'Recently Added', path: '/browse/recently-added' },
+    { name: 'Top Upcoming', path: '/browse/top-upcoming' },
     { name: 'Movies', path: '/browse/movie' },
     { name: 'TV Series', path: '/browse/tv' },
     { name: 'OVA', path: '/browse/ova' },
+    { name: 'ONA', path: '/browse/ona' },
+    { name: 'Specials', path: '/browse/special' },
     { name: 'Subbed', path: '/browse/subbed-anime' },
     { name: 'Dubbed', path: '/browse/dubbed-anime' },
 ];
@@ -30,6 +28,11 @@ function Navbar() {
     const [showSuggestions, setShowSuggestions] = useState(false);
     const [isSearchFocused, setIsSearchFocused] = useState(false);
     const [isRandomLoading, setIsRandomLoading] = useState(false);
+
+    // Mobile dropdown states
+    const [browseOpen, setBrowseOpen] = useState(false);
+    const [genresOpen, setGenresOpen] = useState(false);
+
     const searchRef = useRef(null);
     const navigate = useNavigate();
     const location = useLocation();
@@ -46,6 +49,8 @@ function Navbar() {
     useEffect(() => {
         setIsMobileMenuOpen(false);
         setShowSuggestions(false);
+        setBrowseOpen(false);
+        setGenresOpen(false);
     }, [location]);
 
     useEffect(() => {
@@ -110,6 +115,18 @@ function Navbar() {
         }
     };
 
+    const toggleBrowse = (e) => {
+        e.preventDefault();
+        setBrowseOpen(!browseOpen);
+        setGenresOpen(false);
+    };
+
+    const toggleGenres = (e) => {
+        e.preventDefault();
+        setGenresOpen(!genresOpen);
+        setBrowseOpen(false);
+    };
+
     return (
         <nav className={`navbar ${isScrolled ? 'scrolled' : ''}`}>
             <div className="navbar-container">
@@ -121,14 +138,15 @@ function Navbar() {
                 <div className={`navbar-menu ${isMobileMenuOpen ? 'open' : ''}`}>
                     <Link to="/" className="nav-link">Home</Link>
 
-                    <div className="nav-dropdown">
-                        <button className="nav-link dropdown-trigger">
+                    {/* Browse Dropdown */}
+                    <div className={`nav-dropdown ${browseOpen ? 'mobile-open' : ''}`}>
+                        <button className="nav-link dropdown-trigger" onClick={toggleBrowse}>
                             Browse
-                            <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+                            <svg className={`dropdown-arrow ${browseOpen ? 'rotated' : ''}`} width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
                                 <polyline points="6 9 12 15 18 9" />
                             </svg>
                         </button>
-                        <div className="dropdown-menu">
+                        <div className={`dropdown-menu ${browseOpen ? 'mobile-show' : ''}`}>
                             <div className="dropdown-section">
                                 <h4>Categories</h4>
                                 {categories.map((cat) => (
@@ -140,33 +158,31 @@ function Navbar() {
                         </div>
                     </div>
 
-                    <div className="nav-dropdown">
-                        <button className="nav-link dropdown-trigger">
+                    {/* Genres Dropdown */}
+                    <div className={`nav-dropdown ${genresOpen ? 'mobile-open' : ''}`}>
+                        <button className="nav-link dropdown-trigger" onClick={toggleGenres}>
                             Genres
-                            <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+                            <svg className={`dropdown-arrow ${genresOpen ? 'rotated' : ''}`} width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
                                 <polyline points="6 9 12 15 18 9" />
                             </svg>
                         </button>
-                        <div className="dropdown-menu genres-dropdown">
+                        <div className={`dropdown-menu genres-dropdown ${genresOpen ? 'mobile-show' : ''}`}>
                             <div className="genres-grid">
-                                {genres.map((genre) => (
+                                {ALL_GENRES.map((genre) => (
                                     <Link
                                         key={genre}
                                         to={`/genre/${genre}`}
                                         className="dropdown-item genre-item"
                                     >
-                                        {genre}
+                                        {genre.replace(/-/g, ' ')}
                                     </Link>
                                 ))}
                             </div>
-                            <Link to="/genres" className="view-all-genres">
-                                View All Genres →
-                            </Link>
                         </div>
                     </div>
 
+                    <Link to="/filter" className="nav-link">Filter</Link>
                     <Link to="/schedule" className="nav-link">Schedule</Link>
-                    <Link to="/az-list" className="nav-link">A-Z List</Link>
 
                     {/* Random Button */}
                     <button

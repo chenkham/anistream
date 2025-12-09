@@ -1,20 +1,10 @@
 import { useState, useEffect } from 'react';
 import { Link, useParams, useSearchParams } from 'react-router-dom';
-import animeAPI from '../api/anime';
+import animeAPI, { ALL_GENRES } from '../api/anime';
 import AnimeCard from '../components/AnimeCard';
 import Pagination from '../components/Pagination';
 import Loading from '../components/Loading';
 import './Genre.css';
-
-const allGenres = [
-    'action', 'adventure', 'cars', 'comedy', 'dementia', 'demons',
-    'drama', 'ecchi', 'fantasy', 'game', 'harem', 'historical',
-    'horror', 'isekai', 'josei', 'kids', 'magic', 'martial arts',
-    'mecha', 'military', 'music', 'mystery', 'parody', 'police',
-    'psychological', 'romance', 'samurai', 'school', 'sci-fi', 'seinen',
-    'shoujo', 'shoujo ai', 'shounen', 'shounen ai', 'slice of life',
-    'space', 'sports', 'super power', 'supernatural', 'thriller', 'vampire'
-];
 
 function Genre() {
     const { genre } = useParams();
@@ -36,13 +26,18 @@ function Genre() {
             try {
                 setLoading(true);
                 setError(null);
-                const response = await animeAPI.getGenreAnime(genre, currentPage);
+                const response = await animeAPI.getByGenre(genre, currentPage);
 
-                if (response.success) {
-                    setAnimes(response.data.animes || response.data || []);
+                if (response.success && response.data) {
+                    // Handle different response structures
+                    const animeList = response.data.response || response.data.animes || response.data || [];
+                    setAnimes(Array.isArray(animeList) ? animeList : []);
+
+                    // Handle pagination
+                    const pageInfo = response.data.pageInfo || response.data;
                     setPagination({
-                        current: response.data.currentPage || currentPage,
-                        total: response.data.totalPages || 1
+                        current: pageInfo.currentPage || currentPage,
+                        total: pageInfo.totalPages || 1
                     });
                 } else {
                     setError('Failed to load anime');
@@ -62,6 +57,8 @@ function Genre() {
         setSearchParams({ page: page.toString() });
     };
 
+    const formatGenre = (g) => g.replace(/-/g, ' ');
+
     // Show genre selection if no genre is selected
     if (!genre) {
         return (
@@ -73,9 +70,9 @@ function Genre() {
                     </div>
 
                     <div className="genres-grid">
-                        {allGenres.map((g) => (
+                        {ALL_GENRES.map((g) => (
                             <Link key={g} to={`/genre/${g}`} className="genre-card">
-                                <span className="genre-name">{g}</span>
+                                <span className="genre-name">{formatGenre(g)}</span>
                                 <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
                                     <polyline points="9 18 15 12 9 6" />
                                 </svg>
@@ -96,9 +93,9 @@ function Genre() {
                         <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
                             <polyline points="9 18 15 12 9 6" />
                         </svg>
-                        <span className="current">{genre}</span>
+                        <span className="current">{formatGenre(genre)}</span>
                     </div>
-                    <h1 className="gradient-text capitalize">{genre} Anime</h1>
+                    <h1 className="gradient-text capitalize">{formatGenre(genre)} Anime</h1>
                 </div>
 
                 {loading ? (

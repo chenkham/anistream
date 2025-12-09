@@ -7,8 +7,8 @@ import AnimeDetail from './pages/AnimeDetail';
 import Watch from './pages/Watch';
 import Search from './pages/Search';
 import Genre from './pages/Genre';
+import Filter from './pages/Filter';
 import Schedule from './pages/Schedule';
-import AZList from './pages/AZList';
 import './App.css';
 
 function App() {
@@ -23,11 +23,10 @@ function App() {
             <Route path="/anime/:id" element={<AnimeDetail />} />
             <Route path="/watch/:animeId/*" element={<Watch />} />
             <Route path="/search" element={<Search />} />
+            <Route path="/filter" element={<Filter />} />
             <Route path="/genres" element={<Genre />} />
             <Route path="/genre/:genre" element={<Genre />} />
             <Route path="/schedule" element={<Schedule />} />
-            <Route path="/az-list" element={<AZList />} />
-            <Route path="/az-list/:letter" element={<AZList />} />
           </Routes>
         </main>
         <Footer />

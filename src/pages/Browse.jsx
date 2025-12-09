@@ -7,20 +7,21 @@ import Loading from '../components/Loading';
 import './Browse.css';
 
 const categoryConfig = {
-    'top-airing': { title: 'Top Airing', fetch: animeAPI.getTopAiring },
-    'most-popular': { title: 'Most Popular', fetch: animeAPI.getMostPopular },
-    'most-favorite': { title: 'Most Favorite', fetch: animeAPI.getMostFavorite },
-    'completed': { title: 'Completed', fetch: animeAPI.getCompleted },
-    'recently-added': { title: 'Recently Added', fetch: animeAPI.getRecentlyAdded },
-    'recently-updated': { title: 'Recently Updated', fetch: animeAPI.getRecentlyUpdated },
-    'top-upcoming': { title: 'Top Upcoming', fetch: animeAPI.getTopUpcoming },
-    'subbed-anime': { title: 'Subbed Anime', fetch: animeAPI.getSubbed },
-    'dubbed-anime': { title: 'Dubbed Anime', fetch: animeAPI.getDubbed },
-    'movie': { title: 'Movies', fetch: animeAPI.getMovies },
-    'tv': { title: 'TV Series', fetch: animeAPI.getTV },
-    'ova': { title: 'OVA', fetch: animeAPI.getOVA },
-    'ona': { title: 'ONA', fetch: animeAPI.getONA },
-    'special': { title: 'Specials', fetch: animeAPI.getSpecial },
+    'top-airing': { title: 'Top Airing', fetch: (page) => animeAPI.getTopAiring(page) },
+    'most-popular': { title: 'Most Popular', fetch: (page) => animeAPI.getMostPopular(page) },
+    'most-favorite': { title: 'Most Favorite', fetch: (page) => animeAPI.getMostFavorite(page) },
+    'completed': { title: 'Completed', fetch: (page) => animeAPI.getCompleted(page) },
+    'recently-added': { title: 'Recently Added', fetch: (page) => animeAPI.getRecentlyAdded(page) },
+    'recently-updated': { title: 'Recently Updated', fetch: (page) => animeAPI.getRecentlyUpdated(page) },
+    'top-upcoming': { title: 'Top Upcoming', fetch: (page) => animeAPI.getTopUpcoming(page) },
+    'subbed-anime': { title: 'Subbed Anime', fetch: (page) => animeAPI.getSubbedAnime(page) },
+    'dubbed-anime': { title: 'Dubbed Anime', fetch: (page) => animeAPI.getDubbedAnime(page) },
+    'movie': { title: 'Movies', fetch: (page) => animeAPI.getMovies(page) },
+    'tv': { title: 'TV Series', fetch: (page) => animeAPI.getTVSeries(page) },
+    'ova': { title: 'OVA', fetch: (page) => animeAPI.getOVA(page) },
+    'ona': { title: 'ONA', fetch: (page) => animeAPI.getONA(page) },
+    'special': { title: 'Specials', fetch: (page) => animeAPI.getSpecials(page) },
+    'events': { title: 'Events', fetch: (page) => animeAPI.getEvents(page) },
 };
 
 function Browse() {
@@ -41,11 +42,16 @@ function Browse() {
                 setError(null);
                 const response = await config.fetch(currentPage);
 
-                if (response.success) {
-                    setAnimes(response.data.animes || response.data || []);
+                if (response.success && response.data) {
+                    // Handle different response structures
+                    const animeList = response.data.response || response.data.animes || response.data || [];
+                    setAnimes(Array.isArray(animeList) ? animeList : []);
+
+                    // Handle pagination
+                    const pageInfo = response.data.pageInfo || response.data;
                     setPagination({
-                        current: response.data.currentPage || currentPage,
-                        total: response.data.totalPages || 1
+                        current: pageInfo.currentPage || currentPage,
+                        total: pageInfo.totalPages || 1
                     });
                 } else {
                     setError('Failed to load anime list');

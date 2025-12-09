@@ -4,30 +4,37 @@ import animeAPI from '../api/anime';
 import Loading from '../components/Loading';
 import './Schedule.css';
 
-const days = [
-    'saturday', 'sunday', 'monday', 'tuesday', 'wednesday', 'thursday', 'friday'
-];
-
 function Schedule() {
     const [schedule, setSchedule] = useState(null);
     const [loading, setLoading] = useState(true);
     const [error, setError] = useState(null);
-    const [activeDay, setActiveDay] = useState(getCurrentDay());
-
-    function getCurrentDay() {
-        const dayIndex = new Date().getDay();
-        // Convert Sunday=0 to our Saturday-first format
-        return days[(dayIndex + 6) % 7];
-    }
+    const [activeDate, setActiveDate] = useState(null);
+    const [dates, setDates] = useState([]);
 
     useEffect(() => {
         const fetchSchedule = async () => {
             try {
                 setLoading(true);
-                const response = await animeAPI.getSchedule();
+                const response = await animeAPI.getSchedules();
 
-                if (response.success) {
-                    setSchedule(response.data);
+                if (response.success && response.data) {
+                    // API returns nested data.data with dates as keys
+                    const scheduleData = response.data.data || response.data;
+                    setSchedule(scheduleData);
+
+                    // Get all date keys and sort them
+                    const dateKeys = Object.keys(scheduleData).filter(key =>
+                        key.match(/^\d{4}-\d{2}-\d{2}$/)
+                    ).sort();
+                    setDates(dateKeys);
+
+                    // Set today's date as active, or first available date
+                    const today = new Date().toISOString().split('T')[0];
+                    if (dateKeys.includes(today)) {
+                        setActiveDate(today);
+                    } else if (dateKeys.length > 0) {
+                        setActiveDate(dateKeys[0]);
+                    }
                 } else {
                     setError('Failed to load schedule');
                 }
@@ -40,6 +47,15 @@ function Schedule() {
 
         fetchSchedule();
     }, []);
+
+    const formatDate = (dateStr) => {
+        const date = new Date(dateStr);
+        const today = new Date().toISOString().split('T')[0];
+        const dayName = date.toLocaleDateString('en-US', { weekday: 'short' });
+        const monthDay = date.toLocaleDateString('en-US', { month: 'short', day: 'numeric' });
+
+        return { dayName, monthDay, isToday: dateStr === today };
+    };
 
     if (loading) {
         return (
@@ -67,51 +83,54 @@ function Schedule() {
         );
     }
 
-    const currentDaySchedule = schedule?.scheduledAnimes?.filter(
-        (anime) => anime.time?.toLowerCase().includes(activeDay) ||
-            schedule[activeDay] || []
-    ) || schedule?.[activeDay] || [];
+    const currentSchedule = activeDate && schedule ? schedule[activeDate] || [] : [];
 
     return (
         <div className="schedule-page">
             <div className="container">
                 <div className="schedule-header">
-                    <h1 className="gradient-text">Anime Schedule</h1>
+                    <h1 className="gradient-text">📅 Anime Schedule</h1>
                     <p>See what's airing this week</p>
                 </div>
 
                 <div className="day-tabs">
-                    {days.map((day) => (
-                        <button
-                            key={day}
-                            className={`day-tab ${activeDay === day ? 'active' : ''} ${day === getCurrentDay() ? 'today' : ''}`}
-                            onClick={() => setActiveDay(day)}
-                        >
-                            <span className="day-name">{day}</span>
-                            {day === getCurrentDay() && <span className="today-badge">Today</span>}
-                        </button>
-                    ))}
+                    {dates.map((dateStr) => {
+                        const { dayName, monthDay, isToday } = formatDate(dateStr);
+                        return (
+                            <button
+                                key={dateStr}
+                                className={`day-tab ${activeDate === dateStr ? 'active' : ''} ${isToday ? 'today' : ''}`}
+                                onClick={() => setActiveDate(dateStr)}
+                            >
+                                <span className="day-name">{dayName}</span>
+                                <span className="day-date">{monthDay}</span>
+                                {isToday && <span className="today-badge">Today</span>}
+                            </button>
+                        );
+                    })}
                 </div>
 
                 <div className="schedule-list">
-                    {currentDaySchedule && currentDaySchedule.length > 0 ? (
-                        currentDaySchedule.map((anime) => (
+                    {currentSchedule && currentSchedule.length > 0 ? (
+                        currentSchedule.map((anime, index) => (
                             <Link
-                                key={anime.id}
+                                key={anime.id || index}
                                 to={`/anime/${anime.id}`}
                                 className="schedule-item"
                             >
                                 <div className="schedule-time">
                                     <span>{anime.time || 'TBA'}</span>
                                 </div>
-                                <img src={anime.poster} alt={anime.name || anime.title} />
                                 <div className="schedule-info">
-                                    <h3>{anime.name || anime.title}</h3>
+                                    <h3>{anime.title || anime.name}</h3>
                                     <div className="schedule-meta">
-                                        {anime.episodes && (
+                                        {anime.episode && (
                                             <span className="episode-info">
-                                                Episode {anime.episodes.sub || anime.episodes.eps || '?'}
+                                                Episode {anime.episode}
                                             </span>
+                                        )}
+                                        {anime.alternativeTitle && (
+                                            <span className="alt-title">{anime.alternativeTitle}</span>
                                         )}
                                     </div>
                                 </div>
@@ -119,7 +138,7 @@ function Schedule() {
                         ))
                     ) : (
                         <div className="no-schedule">
-                            <p>No anime scheduled for {activeDay}</p>
+                            <p>No anime scheduled for this day</p>
                         </div>
                     )}
                 </div>
