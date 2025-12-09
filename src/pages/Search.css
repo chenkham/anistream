@@ -1,0 +1,114 @@
+.search-page {
+    padding: var(--spacing-xl) 0;
+    min-height: calc(100vh - 70px);
+}
+
+.search-header {
+    text-align: center;
+    margin-bottom: var(--spacing-2xl);
+}
+
+.search-header h1 {
+    font-size: var(--font-size-3xl);
+    margin-bottom: var(--spacing-xl);
+}
+
+.search-form-large {
+    display: flex;
+    gap: var(--spacing-md);
+    max-width: 600px;
+    margin: 0 auto;
+}
+
+.search-form-large input {
+    flex: 1;
+    padding: var(--spacing-md) var(--spacing-lg);
+    background: var(--bg-card);
+    border: 2px solid var(--border-color);
+    border-radius: var(--radius-lg);
+    color: var(--text-primary);
+    font-size: var(--font-size-base);
+    outline: none;
+    transition: border-color var(--transition-fast);
+}
+
+.search-form-large input:focus {
+    border-color: var(--accent-primary);
+}
+
+.search-form-large input::placeholder {
+    color: var(--text-muted);
+}
+
+.search-form-large .btn {
+    padding: var(--spacing-md) var(--spacing-xl);
+}
+
+.search-results-header {
+    margin-bottom: var(--spacing-lg);
+}
+
+.search-results-header p {
+    color: var(--text-secondary);
+    font-size: var(--font-size-lg);
+}
+
+.search-results-header strong {
+    color: var(--accent-primary);
+}
+
+.search-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
+    gap: var(--spacing-lg);
+}
+
+.no-results,
+.search-placeholder {
+    text-align: center;
+    padding: var(--spacing-2xl);
+    color: var(--text-secondary);
+}
+
+.no-results svg,
+.search-placeholder svg {
+    color: var(--text-muted);
+    margin-bottom: var(--spacing-lg);
+}
+
+.no-results h3,
+.search-placeholder h3 {
+    font-size: var(--font-size-xl);
+    color: var(--text-primary);
+    margin-bottom: var(--spacing-md);
+}
+
+.no-results p,
+.search-placeholder p {
+    font-size: var(--font-size-base);
+    margin-bottom: var(--spacing-sm);
+}
+
+.error-message {
+    text-align: center;
+    padding: var(--spacing-2xl);
+    color: var(--accent-orange);
+}
+
+/* Responsive */
+@media (max-width: 768px) {
+    .search-form-large {
+        flex-direction: column;
+    }
+
+    .search-grid {
+        grid-template-columns: repeat(auto-fill, minmax(140px, 1fr));
+        gap: var(--spacing-md);
+    }
+}
+
+@media (max-width: 480px) {
+    .search-grid {
+        grid-template-columns: repeat(2, 1fr);
+    }
+}

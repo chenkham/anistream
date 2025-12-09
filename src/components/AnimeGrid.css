@@ -1,0 +1,106 @@
+.anime-section {
+    margin-bottom: var(--spacing-2xl);
+}
+
+.anime-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
+    gap: var(--spacing-lg);
+}
+
+/* Horizontal Scroll */
+.horizontal-scroll-container {
+    position: relative;
+}
+
+.anime-grid.horizontal {
+    display: flex;
+    gap: var(--spacing-md);
+    overflow-x: auto;
+    padding: var(--spacing-sm) 0;
+    scroll-snap-type: x mandatory;
+}
+
+.anime-grid.horizontal .anime-card {
+    flex: 0 0 180px;
+    scroll-snap-align: start;
+}
+
+/* Scroll Buttons */
+.scroll-btn {
+    position: absolute;
+    top: 50%;
+    transform: translateY(-50%);
+    width: 40px;
+    height: 40px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: var(--bg-card);
+    border: 1px solid var(--border-color);
+    border-radius: 50%;
+    color: var(--text-primary);
+    opacity: 0;
+    transition: all var(--transition-normal);
+    z-index: 10;
+}
+
+.horizontal-scroll-container:hover .scroll-btn {
+    opacity: 1;
+}
+
+.scroll-btn:hover {
+    background: var(--accent-primary);
+    border-color: var(--accent-primary);
+}
+
+.scroll-left {
+    left: -20px;
+}
+
+.scroll-right {
+    right: -20px;
+}
+
+/* Loading Skeleton */
+.anime-card-skeleton {
+    border-radius: var(--radius-lg);
+    overflow: hidden;
+}
+
+.poster-skeleton {
+    aspect-ratio: 3 / 4;
+}
+
+.title-skeleton {
+    height: 40px;
+    margin-top: var(--spacing-sm);
+}
+
+/* Responsive */
+@media (max-width: 1200px) {
+    .anime-grid {
+        grid-template-columns: repeat(auto-fill, minmax(160px, 1fr));
+    }
+}
+
+@media (max-width: 768px) {
+    .anime-grid {
+        grid-template-columns: repeat(auto-fill, minmax(140px, 1fr));
+        gap: var(--spacing-md);
+    }
+
+    .anime-grid.horizontal .anime-card {
+        flex: 0 0 140px;
+    }
+
+    .scroll-btn {
+        display: none;
+    }
+}
+
+@media (max-width: 480px) {
+    .anime-grid {
+        grid-template-columns: repeat(2, 1fr);
+    }
+}
